@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+// Signature de publication : lue depuis les secrets GitHub (voir GUIDE) — sinon version de test signée debug
+def ksFile = System.getenv("IQRA_KEYSTORE") ?: "iqra-upload.jks"
+def hasKs = file(ksFile).exists() && System.getenv("IQRA_STORE_PASSWORD")
+
+android {
+    namespace 'com.alibadache.iqra'
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.alibadache.iqra"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        // Clé de TEST fixe (non secrète) : les APK GitHub gardent la même signature d'une version à l'autre
+        test {
+            storeFile file("test-signing.keystore")
+            storePassword "salati-test"
+            keyAlias "salatitest"
+            keyPassword "salati-test"
+        }
+        if (hasKs) {
+            upload {
+                storeFile file(ksFile)
+                storePassword System.getenv("IQRA_STORE_PASSWORD")
+                keyAlias System.getenv("IQRA_KEY_ALIAS") ?: "iqra"
+                keyPassword System.getenv("IQRA_KEY_PASSWORD") ?: System.getenv("IQRA_STORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasKs ? signingConfigs.upload : signingConfigs.test
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress += ['woff2'] }
+}

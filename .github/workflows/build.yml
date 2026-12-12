@@ -56,4 +56,6 @@ jobs:
           target_commitish: ${{ github.sha }}
           make_latest: true
           body: "حمّل IqraWaRtaqi.apk وثبّته على هاتف أندرويد. — Téléchargez IqraWaRtaqi.apk ci-dessous."
-          files: out/IqraWaRtaqi.apk
+          files: |
+            out/IqraWaRtaqi.apk
+            out/IqraWaRtaqi.aab
